@@ -17,13 +17,12 @@ The synchronization layer is responsible for reading raw data and storing it unt
 
 The **header sync** process reads and stores raw block headers from an Ethereum node. This process validates headers from the last 15 blocks to detect reorgs and updates stored headers when they occur.
 
-|-|-|
-| --- | --- |
-| Commands | `vulcanizedb headerSync` |
-| Containers | `vdb-header-sync` |
-| Dockerfile | [https://github.com/makerdao/vulcanizedb/blob/prod/dockerfiles/header_sync/Dockerfile](https://github.com/makerdao/vulcanizedb/blob/prod/dockerfiles/header_sync/Dockerfile) |
-| DB tables | `public.headers` |
-| Dependencies | A synced Ethereum node exposing a JSON-RPC interface. |
+
+* Commands: `vulcanizedb headerSync` 
+* Containers: `vdb-header-sync` 
+* Dockerfile: [https://github.com/makerdao/vulcanizedb/blob/prod/dockerfiles/header_sync/Dockerfile](https://github.com/makerdao/vulcanizedb/blob/prod/dockerfiles/header_sync/Dockerfile) 
+* DB tables: `public.headers` 
+* Dependencies: A synced Ethereum node exposing a JSON-RPC interface. 
 
 ### Extract diffs
 
@@ -37,12 +36,11 @@ Reading historical storage diffs over a subscription as a node syncs and reading
 
 In the event that both statediffing nodes or extract diffs processes fail, we would still be able to backfill data by syncing up a new node or running a large storage backfill, but it could take significant time and effort. 
 
-| --- | --- |
-| Commands | `vulcanizedb extractDiffs` |
-| Containers | `vdb-extract-diffs` |
-| Dockerfile | [https://github.com/makerdao/vulcanizedb/blob/prod/dockerfiles/header_sync/Dockerfile](https://github.com/makerdao/vulcanizedb/blob/prod/dockerfiles/header_sync/Dockerfile) |
-| DB tables | `public.storage_diffs` |
-| Dependencies | A synced Ethereum node running our custom statediffing Geth fork. |
+* Commands: `vulcanizedb extractDiffs` 
+* Containers: `vdb-extract-diffs` 
+* Dockerfile: [https://github.com/makerdao/vulcanizedb/blob/prod/dockerfiles/header_sync/Dockerfile](https://github.com/makerdao/vulcanizedb/blob/prod/dockerfiles/header_sync/Dockerfile) 
+* DB tables: `public.storage_diffs` 
+* Dependencies: A synced Ethereum node running our custom statediffing Geth fork. 
 
 ## Data transformation layer
 
@@ -58,13 +56,12 @@ In the context of Maker MCD, the `vdb-mcd-execute` container is configured with 
 
 Go plugins have some important limitations: they are only supported in UNIX environments, they must be built with the exact same dependencies present in the runtime environment, and upstream dependencies (like go-ethereum) are not always built and tested as plugins.  
 
-| --- | --- |
-| Commands | `vulcanizedb execute` |
-| Containers | `vdb-mcd-execute`, `vdb-oasis-execute` |
-| Dockerfile | [https://github.com/makerdao/vulcanizedb/blob/prod/dockerfiles/header_sync/Dockerfile](https://github.com/makerdao/vulcanizedb/blob/prod/dockerfiles/header_sync/Dockerfile) |
-| DB tables | `maker.*` (e.g. `maker.clip_kick`, `maker.vat_ilk_art`, `maker.jug_drip`)
-`oasis.*` (e.g. `oasis.log_bump`, `oasis.log_make`, `oasis.log_trade`) |
-| Dependencies | A synced Ethereum node exposing a JSON-RPC interface (used to access event logs). A database populated with raw diffs and headers from the synchronization layer. |
+* Commands: `vulcanizedb execute`
+* Containers: `vdb-mcd-execute`, `vdb-oasis-execute`
+* Dockerfile: [https://github.com/makerdao/vulcanizedb/blob/prod/dockerfiles/header_sync/Dockerfile](https://github.com/makerdao/vulcanizedb/blob/prod/dockerfiles/header_sync/Dockerfile)
+* DB tables: `maker.*` (e.g. `maker.clip_kick`, `maker.vat_ilk_art`, `maker.jug_drip`)
+* `oasis.*` (e.g. `oasis.log_bump`, `oasis.log_make`, `oasis.log_trade`)
+* Dependencies: A synced Ethereum node exposing a JSON-RPC interface (used to access event logs). A database populated with raw diffs and headers from the synchronization layer.
 
 ### Backfill events
 
@@ -72,13 +69,13 @@ The **backfill events** process is a one time task that loads events for configu
 
 Backfilling events is typically fast, since the data can be efficiently read from event logs.
 
-| --- | --- |
-| Commands | `vulcanizedb backfillEvents` |
-| Tasks | `vdb-backfill-events` |
-| Dockerfile | [https://github.com/makerdao/vdb-mcd-transformers/blob/prod/dockerfiles/backfill_events/Dockerfile](https://github.com/makerdao/vdb-mcd-transformers/blob/prod/dockerfiles/backfill_events/Dockerfile) |
-| DB tables | `maker.*` (e.g. `maker.clip_kick`, `maker.vat_ilk_art`, `maker.jug_drip`)
-`oasis.*` (e.g. `oasis.log_bump`, `oasis.log_make`, `oasis.log_trade`) |
-| Dependencies | A synced Ethereum node exposing a JSON-RPC interface (used to access event logs). A database populated with headers from the synchronization layer. |
+* Commands: `vulcanizedb backfillEvents`
+* Tasks: `vdb-backfill-events`
+* Dockerfile: [https://github.com/makerdao/vdb-mcd-transformers/blob/prod/dockerfiles/backfill_events/Dockerfile](https://github.com/makerdao/vdb-mcd-transformers/blob/prod/dockerfiles/backfill_events/Dockerfile)
+* DB tables: 
+  * `maker.*` (e.g. `maker.clip_kick`, `maker.vat_ilk_art`, `maker.jug_drip`)
+  * `oasis.*` (e.g. `oasis.log_bump`, `oasis.log_make`, `oasis.log_trade`)
+* Dependencies: A synced Ethereum node exposing a JSON-RPC interface (used to access event logs). A database populated with headers from the synchronization layer.
 
 ### Backfill storage
 
@@ -86,14 +83,14 @@ The **backfill storage** process is a one time task that loads storage diffs for
 
 Backfilling storage can be slow, since it relies on `eth_getStorageAt` over JSON-RPC. It is extremely slow for contracts with a large number of nested storage slots to scan, like the `Vat`, which contains mapping entries for each `Urn` and every `Dai` address.
 
-| --- | --- |
-| Commands | `vulcanizedb backfillStorage` |
-| Tasks | `vdb-backfill-storage` |
-| Dockerfile | [https://github.com/makerdao/vdb-mcd-transformers/blob/prod/dockerfiles/backfill_storage/Dockerfile](https://github.com/makerdao/vdb-mcd-transformers/blob/prod/dockerfiles/backfill_storage/Dockerfile) |
-| DB tables | `public.storage_diffs`
-`maker.*` (e.g. `maker.clip_kick`, `maker.vat_ilk_art`, `maker.jug_drip`)
-`oasis.*` (e.g. `oasis.log_bump`, `oasis.log_make`, `oasis.log_trade`) |
-| Dependencies | A synced Ethereum node running our custom statediffing Geth fork.  |
+* Commands: `vulcanizedb backfillStorage` |
+* Tasks: `vdb-backfill-storage` |
+* Dockerfile: [https://github.com/makerdao/vdb-mcd-transformers/blob/prod/dockerfiles/backfill_storage/Dockerfile](https://github.com/makerdao/vdb-mcd-transformers/blob/prod/dockerfiles/backfill_storage/Dockerfile) |
+* DB tables: 
+  * `public.storage_diffs`
+  * `maker.*` (e.g. `maker.clip_kick`, `maker.vat_ilk_art`, `maker.jug_drip`)
+  * `oasis.*` (e.g. `oasis.log_bump`, `oasis.log_make`, `oasis.log_trade`) |
+* Dependencies: A synced Ethereum node running our custom statediffing Geth fork.  |
 
 ## API layer
 
@@ -111,10 +108,11 @@ For example, the time series data used by [MKR Analytics](https://www.mkranalyti
 
 Working with Postgraphile can feel a little unusual, since there is no application layer between the API and the database. Instead, the application layer is the `api.*` schema in Postgres. Customizing this layer means writing Postgres functions and database migrations rather than application code.
 
-| --- | --- |
-| Commands | `yarn start` |
-| Containers | `vdb-postgraphile` |
-| Dockerfile | [https://github.com/makerdao/vulcanizedb/blob/prod/dockerfiles/header_sync/Dockerfile](https://github.com/makerdao/vulcanizedb/blob/prod/dockerfiles/header_sync/Dockerfile) |
-| DB tables | `maker.*`, `oasis.*`,
-`api.*` (e.g. `api.sin_act`, `api.time_ilk_snapshot`, `api.all_clips`) |
-| Dependencies | A database populated with transformed data from the data transformation layer. |
+* Commands: `yarn start` 
+* Containers: `vdb-postgraphile` 
+* Dockerfile: [https://github.com/makerdao/vulcanizedb/blob/prod/dockerfiles/header_sync/Dockerfile](https://github.com/makerdao/vulcanizedb/blob/prod/dockerfiles/header_sync/Dockerfile) 
+* DB tables
+  * `maker.*`
+  * `oasis.*`,
+  * `api.*` (e.g. `api.sin_act`, `api.time_ilk_snapshot`, `api.all_clips`) 
+* Dependencies: A database populated with transformed data from the data transformation layer.
