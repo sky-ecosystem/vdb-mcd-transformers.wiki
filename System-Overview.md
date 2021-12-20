@@ -17,6 +17,7 @@ The synchronization layer is responsible for reading raw data and storing it unt
 
 The **header sync** process reads and stores raw block headers from an Ethereum node. This process validates headers from the last 15 blocks to detect reorgs and updates stored headers when they occur.
 
+|-|-|
 | --- | --- |
 | Commands | `vulcanizedb headerSync` |
 | Containers | `vdb-header-sync` |
