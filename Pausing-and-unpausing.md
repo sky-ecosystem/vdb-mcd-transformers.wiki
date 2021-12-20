@@ -1,6 +1,6 @@
 The key principle to keep in mind in order to pause and unpause the running system is that reading storage diffs from the head of a syncing chain is faster than backfilling them. The goal and sequencing in pausing and unpausing is to avoid disrupting syncing storage diffs. 
 
-### To pause:
+### Pausing the system
 
 1. Shut down Postgraphile and the public API.
 2. Stop any `vdb-execute` containers (Oasis and MCD). This will pause the data transformation layer.
@@ -11,7 +11,7 @@ The key principle to keep in mind in order to pause and unpause the running syst
 5. Stop the `vdb-extract-diffs` containers.
 6. Stop Postgres and save an RDS snapshot.
 
-### To unpause:
+### Unpausing the system
 
 This procedure is not quite the opposite of pausing, because transforming storage diffs relies in some cases on event data. To restart the system, we'll want to catch up to events and headers first, then re-enable diff processing.
 
