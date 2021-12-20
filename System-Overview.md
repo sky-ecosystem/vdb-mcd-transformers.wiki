@@ -1,5 +1,3 @@
-# System Overview
-
 ## Data dependencies
 
 The core system has several data dependencies. In order to read on chain data, it requires access to several types of Ethereum nodes. In order to read/write raw and transformed data, it requires a Postgres database. Specific dependencies are:
