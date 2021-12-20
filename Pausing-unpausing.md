@@ -1,5 +1,3 @@
-# Pausing/unpausing
-
 The key principle to keep in mind in order to pause and unpause the running system is that reading storage diffs from the head of a syncing chain is faster than backfilling them. The goal and sequencing in pausing and unpausing is to avoid disrupting syncing storage diffs. 
 
 ### To pause:
