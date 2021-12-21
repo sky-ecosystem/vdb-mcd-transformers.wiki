@@ -201,3 +201,75 @@ load it directly using `getUrn`. See the comments below for how to embed attribu
   }
 }
 ```
+
+# Auction History
+
+`allClips` returns liquidation auction history for a particular collateral type.
+
+```graphql
+{
+  allClips(ilk: "YFI-A", first: 1) {
+    totalCount
+    nodes {
+      # Auction ID
+      saleId
+      # Block height at which the liquidation started
+      blockHeight
+      # Current collateral parameters. Note that these are
+      # not that useful when looking at a historical liquidation.
+      ilk {
+        spot
+      }
+      # Current urn state. For a completed liquidation auction,
+      # ink and art should both be zero.
+      urn {
+        ink
+        art
+      }
+      # Current auction parameters. For a completed auction,
+      # these should all be zero (they are set to zero when the
+      # auction is deleted from the storage mapping). For an 
+      # active auction, these should have nonzero values.
+      tab
+      lot
+      usr
+      tic
+      top
+      # History of events related to this auction.
+      saleEvents(first: 100) {
+        totalCount
+        nodes {
+          # The type of event, either 'kick', 'redo', 'or 'take'.
+          # Depending on the type, one of `kickEvent`, `redoEvent`, or
+          # `takeEvent` will be populated
+          act
+          kickEvent {
+            top
+            tab
+            lot
+            usr
+            kpr
+            coin
+          }
+          takeEvent {
+            max
+            price
+            owe
+            tab
+            lot
+            usr
+          }
+          redoEvent {
+            top
+            tab
+            lot
+            usr
+            kpr
+            coin
+          }
+        }
+      }
+    }
+  }
+}
+```
