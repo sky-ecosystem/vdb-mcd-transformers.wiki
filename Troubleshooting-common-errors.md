@@ -8,6 +8,7 @@ Check Cloudwatch logs to see if the containers correctly started. Run the [diagn
 ## Missing data
 
 
+
 ## Query timeouts
 Queries may time out in production, especially large summary queries like `getUrnsByIlk` and `allClips` for large collateral types like ETH-A. If a query times out, the GraphQL API will return a message like this:
 
@@ -55,7 +56,16 @@ Unique constraint violations in log files (header sync, MCD execute). We occasio
 }
 ```
 
+Connection errors in header sync. Occasionally header sync will fail to connect to RPC, but will retry. These are only an issue if the failed connection persists:
 
+```
+{
+    "SubCommand": "headerSync",
+    "level": "error",
+    "msg": "headerSync: ValidateHeaders failed: error creating validation window: Post \"https://geth0.mainnet.makerops.services/rpc\": dial tcp 3.222.28.184:443: connect: connection refused",
+    "time": "2021-12-21T11:34:25Z"
+}
+```
 
 # General troubleshooting
 - First, check if headers and diffs are correctly syncing using the [diagnostic queries](https://github.com/makerdao/vdb-mcd-transformers/wiki/Diagnostic-queries).
