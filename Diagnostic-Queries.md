@@ -1,5 +1,7 @@
 Helpful queries for checking whether everything is working correctly.
 
+# Headers and diffs
+
 ## Header/Event/Diff block heights
 
 The most useful high level diagnostic query checks that the latest synced header,  transformed event, transformed diff, and synced diff are all close in terms of block time, indicating that the data synchronization layer is still storing headers and diffs, and the transformation layer is still processing them. 
@@ -111,3 +113,88 @@ A few diffs in the `NEW`, `PENDING`, and `NONCANONICAL` states are nothing to wo
 - If most diffs are `NEW`, transformation has stopped or slowed. This could be because the `vdb-mcd-transformers` container crashed or failed, or because of a slow or pathological DB insert locking or blocking. However, as long as `NEW` diffs keep syncing from the `extract-diffs` container, they will be processed eventually. Restart the `vdb-mcd-transformers` container or kill the query.
 - If most diffs are `UNRECOGNIZED`, there is probably an application level error in one of the storage diff transformers. An `UNRECOGNIZED` diff means we recieved a storage diff from a contract we're tracking, but cannot find a matching storage key. If transformer-level logic calculates the wrong storage key, we will see `UNRECOGNIZED` diffs.
 - If most diffs are `NONCANONICAL`, the statediffing geth node may be following a noncanonical fork. This is pretty unlikely in practice, but could happen if we fail to upgrade our statediffing geth nodes before a scheduled hard fork. 
+
+# Urn history
+
+```graphql
+{
+  getUrnsByIlk(ilkIdentifier: "ETH-A", first: 1) {
+    nodes {
+      # Current parameters for this collateral type
+      ilk {
+        rate
+        art
+        spot
+        line
+        dust
+        chop
+        lump
+        flip
+        rho
+        duty
+        pip
+        mat
+        dunk
+      }
+      # Current debt/collateral for this vault
+      ink
+      art
+      # Address of this vault
+      urnIdentifier
+      # First 100 frobs associated with this vault. Check the totalCount
+      # attribute and adjust this upwards if there are more than 100
+      # events associated with this vault.
+      frobs(first: 100) {
+        totalCount
+        nodes {
+          # Change in ink and art from frob event
+          dink
+          dart
+          # Snapshot of the vault state at the time of the frob event.
+          urn {
+            ink
+            art
+          }
+          # Snapshot of the collateral parameters at the time of the
+          # frob event. (Note how these values are different than the
+          # "current" parameters at the top of this query).
+          ilk {
+            rate
+            art
+            spot
+            line
+            dust
+            chop
+            lump
+            flip
+            rho
+            duty
+            pip
+            mat
+            dunk
+          }
+        }
+      }
+      # Bite events associated with this vault. You can embed
+      # Urn/Ilk state snapshots similarly inside this query.
+      bites(first: 100) {
+        nodes {
+          bidId
+          ink
+          art
+          tab
+        }
+      }
+    }
+  }
+
+  # Get a single Urn. The same embedded attributes as above are available in this query.
+  getUrn(ilkIdentifier: "ETH-A", urnIdentifier: "0x3F1AB0825D403E5D87A4D710d685587321736c35") {
+    ink
+    art
+    frobs {
+      totalCount
+    }
+  }
+}
+```
