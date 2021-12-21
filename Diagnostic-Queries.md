@@ -1,0 +1,113 @@
+Helpful queries for checking whether everything is working correctly.
+
+## Header/Event/Diff block heights
+
+The most useful high level diagnostic query checks that the latest synced header,  transformed event, transformed diff, and synced diff are all close in terms of block time, indicating that the data synchronization layer is still storing headers and diffs, and the transformation layer is still processing them. 
+
+```graphql
+{
+  allHeaders(last: 1) {
+    nodes {
+      blockNumber
+    }
+  }
+  getMaxTransformedEventBlock
+  getMaxTransformedDiffBlock
+  allStorageDiffs(last: 1) {
+    nodes {
+      blockHeight
+    }
+  }
+}
+```
+
+Here's an example response:
+
+```graphql
+{
+  "data": {
+    "allHeaders": {
+      "nodes": [
+        {
+          "blockNumber": "13766042"
+        }
+      ]
+    },
+    "getMaxTransformedEventBlock": "13765997",
+    "getMaxTransformedDiffBlock": "13766041",
+    "allStorageDiffs": {
+      "nodes": [
+        {
+          "blockHeight": "13766041"
+        }
+      ]
+    }
+  },
+  "meta": {
+    "graphqlQueryCost": 1
+  }
+}
+```
+
+The `blockNumber` nested in `allHeaders` and `blockHeight` nested in `allStorageDiffs` represent the block heights of the latest raw data. Here you can see that they are just one block apart. (Not every block will have an associated storage diff—only blocks that include a change to the MCD contracts we're following).
+
+`getMaxTransformedEventBlock` and `getMaxTransformedDiffBlock` return the latest block for which we have a transformed event or diff. If these are lagging far behind the head of the chain (i.e. 250+ blocks), the transformation layer (`vdb-mcd-execute`) may have slowed or stopped. 
+
+Note that these transformed block heights are sometimes up to 200 blocks behind the head of the chain when there are periods of low activity in the Maker protocol (or potentially, periods of very high activity that crowd out Maker related transactions, although I don't think we've seen this in practice). If nothing's happening in the MCD contracts, we won't have relevant events or diffs to transform. In practice, the biggest period of inactivity we've seen in the wild is around 190 blocks, which triggered a false positive alert. (See the "diff lag alert" investigation [here](https://www.notion.so/Data-investigations-66e79bcbf0d2437cab4397f838652072) for more).
+
+## Storage diff status
+
+To diagnose issues with storage diff transformation, you may wish to check the status of recently synced/transformed diffs:
+
+```graphql
+{
+  allStorageDiffs(last: 5) {
+    nodes {
+      status
+      blockHeight
+    }
+  }
+}
+```
+
+If storage diff syncing and diff transformation are both running smoothly, this query should mostly return diffs with `TRANSFORMED` status. (Note that in a real scenario, you probably want to load more than 5).
+
+```graphql
+{
+  "data": {
+    "allStorageDiffs": {
+      "nodes": [
+        {
+          "status": "TRANSFORMED",
+          "blockHeight": "13766048"
+        },
+        {
+          "status": "TRANSFORMED",
+          "blockHeight": "13766048"
+        },
+        {
+          "status": "TRANSFORMED",
+          "blockHeight": "13766048"
+        },
+        {
+          "status": "TRANSFORMED",
+          "blockHeight": "13766048"
+        },
+        {
+          "status": "TRANSFORMED",
+          "blockHeight": "13766048"
+        }
+      ]
+    }
+  },
+  "meta": {
+    "graphqlQueryCost": 1
+  }
+}
+```
+
+ A few diffs in the `NEW`, `PENDING`, and `NONCANONICAL` stats are nothing to worry about here as long as 90%+ are `TRANSFORMED`. However, if the majority of diffs are some other status, it likely indicates an error:
+
+- If most diffs are `NEW`, transformation has stopped or slowed. This could be because the `vdb-mcd-transformers` container crashed or failed, or because of a slow or pathological DB insert locking or blocking. However, as long as `NEW` diffs keep syncing, they will be processed eventually. Restart the containers or kill the query.
+- If most diffs are `UNRECOGNIZED`, there is probably an application level error in one of the storage diff transformers. An `UNRECOGNIZED` diff means we recieved a storage diff from a contract we're tracking, but cannot find a matching storage key. If transformer-level logic is
+- If most diffs are `NONCANONICAL`, the statediffing geth node may be following a noncanonical fork. This is pretty unlikely in practice, but could happen if we fail to upgrade our statediffing geth nodes before a scheduled hard fork.
