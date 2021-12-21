@@ -53,7 +53,7 @@ The `blockNumber` nested in `allHeaders` and `blockHeight` nested in `allStorage
 
 `getMaxTransformedEventBlock` and `getMaxTransformedDiffBlock` return the latest block for which we have a transformed event or diff. If these are lagging far behind the head of the chain (i.e. 250+ blocks), the transformation layer (`vdb-mcd-execute`) may have slowed or stopped. 
 
-Note that these transformed block heights are sometimes up to 200 blocks behind the head of the chain when there are periods of low activity in the Maker protocol (or potentially, periods of very high activity that crowd out Maker related transactions, although I don't think we've seen this in practice). If nothing's happening in the MCD contracts, we won't have relevant events or diffs to transform. In practice, the biggest period of inactivity we've seen in the wild is around 190 blocks, which triggered a false positive alert. (See the "diff lag alert" investigation [here](https://www.notion.so/Data-investigations-66e79bcbf0d2437cab4397f838652072) for more).
+Note that these transformed block heights are sometimes up to 200 blocks behind the head of the chain when there are periods of low activity in the Maker protocol (or potentially, periods of very high activity that crowd out Maker related transactions, although I don't think we've seen this in practice). If nothing's happening in the MCD contracts, we won't have relevant events or diffs to transform. In practice, the biggest period of inactivity we've seen in the wild is around 190 blocks, which triggered a false positive alert. (See the "diff lag alert" investigation [here](https://github.com/makerdao/vdb-mcd-transformers/wiki/Annotated-queries#diff-lag-alert-investigation) for more).
 
 ## Storage diff status
 
@@ -106,7 +106,7 @@ If storage diff syncing and diff transformation are both running smoothly, this 
 }
 ```
 
- A few diffs in the `NEW`, `PENDING`, and `NONCANONICAL` stats are nothing to worry about here as long as 90%+ are `TRANSFORMED`. However, if the majority of diffs are some other status, it likely indicates an error:
+A few diffs in the `NEW`, `PENDING`, and `NONCANONICAL` states are nothing to worry about here as long as 90%+ are `TRANSFORMED`. However, if the majority of diffs are some other status, it likely indicates an error:
 
 - If most diffs are `NEW`, transformation has stopped or slowed. This could be because the `vdb-mcd-transformers` container crashed or failed, or because of a slow or pathological DB insert locking or blocking. However, as long as `NEW` diffs keep syncing, they will be processed eventually. Restart the containers or kill the query.
 - If most diffs are `UNRECOGNIZED`, there is probably an application level error in one of the storage diff transformers. An `UNRECOGNIZED` diff means we recieved a storage diff from a contract we're tracking, but cannot find a matching storage key. If transformer-level logic is
