@@ -23,4 +23,37 @@ Files:
 - `core/blockchain.go`: Add [`SubscribeStateChangeEvent`](https://github.com/ethereum/go-ethereum/compare/release/1.10...makerdao:statediff-develop#diff-53d5f4b8a536ec2a8c8c92bf70b8268f1d77ad77e9f316e6f68a2bcae5303215R2197) function.
 - `core/blockchain_test.go`: Add [tests](https://github.com/ethereum/go-ethereum/compare/release/1.10...makerdao:statediff-develop#diff-d78b498ba524953c810b53b2f1e866245d052a063863ed820c9b4852f8762d69R3109) for above changes.
 
+## RPC subscription + filters
+Adding an RPC subscription and filter query requires changing a number of files, but the pattern here is exactly the same implementation as filter queries for event logs: create a subscription, create a filter query, and expose these through the client interface.
+
+Files:
+- `core/events.go`: Add [`StateChangeEvent`](https://github.com/ethereum/go-ethereum/compare/release/1.10...makerdao:statediff-develop#diff-076337bca6d03e3885b546968562e06052da99c26706640cff70ccc2c38afd23R40).
+- `eth/api_backend.go`: Add [`SubscribeStateChangeEvent`](https://github.com/ethereum/go-ethereum/compare/release/1.10...makerdao:statediff-develop#diff-9886da3412b43831145f62cec6e895eb3613a175b945e5b026543b7463454603R238) to subscribe to state diff events. (Same pattern as log subscriptions).
+- `internal/ethapi/backend.go`: Register state change subscription.
+- `eth/filters/api.go`: Add [a filter](https://github.com/ethereum/go-ethereum/compare/release/1.10...makerdao:statediff-develop#diff-bbe984989be76dbc39ff9214d3a13800c4f876328ca26e98242db6e6774b3761R243) for state change subscriptions. Like logs, this accepts specific contract addresses to filter and maintains the same API as log filter queries.
+- `eth/filters/filter.go`: Register the [statediff subscription](https://github.com/ethereum/go-ethereum/compare/release/1.10...makerdao:statediff-develop#diff-90b385ca21d56abfe607df82d6184bd887ebdfdecb1e9b94a758cb8e48cee17dR45).
+- `eth/filters/filter_system.go`: Add state change payloads to [subscription struct](https://github.com/ethereum/go-ethereum/compare/release/1.10...makerdao:statediff-develop#diff-a7fcdf452bb761ffa685a92cb9bbd8d87291dc728f94b9067a5cf142cd8fe00bR83), add [handler](https://github.com/ethereum/go-ethereum/compare/release/1.10...makerdao:statediff-develop#diff-a7fcdf452bb761ffa685a92cb9bbd8d87291dc728f94b9067a5cf142cd8fe00bR402) for state change events. Update usage of subscription struct to include state change payloads.
+- `eth/filters/filter_system_test.go`: Add [tests](https://github.com/ethereum/go-ethereum/compare/release/1.10...makerdao:statediff-develop#diff-bde64fca4d6ad48eee4fdae235e65dd4fb2b5b3df105cbf5d3b6ca80c2242181R740) for state change subscriptions.
+- `eth/filters/statediff.go`: Add custom [statediff filter](https://github.com/ethereum/go-ethereum/compare/release/1.10...makerdao:statediff-develop#diff-0843cb7ab85e6ba43b457e2a9b8052cb97d95ebf39be2985d27b52bdf834500cR17).
+- `ethclient/ethclient.go`: Expose statediff subscription in client interface.
+- `light/lightchain.go`: Expose statediff subscription in client interface.
+- `les/api_backend.go`: Expose statediff subscription in client interface.
+- `accounts/abi/bind/backends/simulated.go`: Expose statediff subscription in client interface.
+
+## Cascading changes:
+The updated state DB `Commit` return value cascades to a few additional places in the codebase. In each of these, we ignore the additional arg. Here's [an example](https://github.com/ethereum/go-ethereum/compare/release/1.10...makerdao:statediff-develop#diff-8054548b94ddf864bb591112b8b43c764e2ca24fd3ff9ca360d40fb4f505c107R229).
+
+Files:
+- `cmd/evm/internal/t8ntool/execution.go`
+- `core/chain_makers.go`
+- `core/state/state_test.go`
+- `core/state/sync_test.go`
+- `eth/state_accessor.go`
+- `tests/state_test_util.go`
+
+## Configuration changes:
+- Add a Docker compose and github workflow to smoke test diff subscriptions
+- Remove builders from `.travis.yml` (We don't need to build official images and cannot push them to the geth Docker hub)
+- Update a [config parameter](https://github.com/ethereum/go-ethereum/compare/release/1.10...makerdao:statediff-develop#diff-b7c935456d0abccb985c439d3c60f7c798d5eb2c81e3fc6ca07fc27df6c14b47R519) in `rpc/client_test.go`
+
  
