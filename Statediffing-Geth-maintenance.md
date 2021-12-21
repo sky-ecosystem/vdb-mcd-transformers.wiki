@@ -3,7 +3,7 @@ This page describes the core changes to Geth to enable statediff subscriptions t
 - Changes to the state DB to return storage diffs.
 - Changes to the blockchain to add a storage diff event feed.
 - Changes that enable RPC subscriptions to the storage diff event feed.
-- Cascading changes due to the modified stateDB interface.
+- Cascading changes due to the modified state DB interface.
 - Tests and configuration changes.
 
 ## State DB changes
