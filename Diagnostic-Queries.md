@@ -116,6 +116,9 @@ A few diffs in the `NEW`, `PENDING`, and `NONCANONICAL` states are nothing to wo
 
 # Urn history
 
+`getUrnsByIlk` returns all urns and their history for a specific collateral type. This is usually the easiest entry point to look at Urn data for a specific collateral, although there are a lot of vaults for large collateral types like ETH-A. If you know the urn's address, you can
+load it directly using `getUrn`. See the comments below for how to embed attributes and interpret the data.
+
 ```graphql
 {
   getUrnsByIlk(ilkIdentifier: "ETH-A", first: 1) {
