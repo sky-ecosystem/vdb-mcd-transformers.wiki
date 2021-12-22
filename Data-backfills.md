@@ -3,7 +3,7 @@
 See more details in the repo documentation [here](https://github.com/makerdao/vdb-mcd-transformers/blob/develop/documentation/adding_and_backfilling_new_collaterals.md#2-backfill-collateral-events).
 
 ## Backfilling storage
-See more details in the repo documentation [here](https://github.com/makerdao/vdb-mcd-transformers/blob/develop/documentation/adding_and_backfilling_new_collaterals.md#4-backfill-collateral-storage)
+See more details in the repo documentation [here](https://github.com/makerdao/vdb-mcd-transformers/blob/develop/documentation/adding_and_backfilling_new_collaterals.md#4-backfill-collateral-storage).
 
 ## Backfilling urn data
 The `vdb-mcd-transformers` repo contains a special script designed to backfill `VatUrnInk` and `VatUrnArt` storage values. Unlike a generic storage backfill, which loads all keys at each block, this script uses event data to find and backfill specific missing blocks associated with a `dink` or `dart` event, which means it is much faster. This can be used to recover urn data in case of a storage diff outage. This backfill script is not currently containerized, but could be containerized as an ECS task similar to event and storage backfills.
