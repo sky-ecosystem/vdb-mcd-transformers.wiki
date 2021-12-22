@@ -1,5 +1,7 @@
 ## Backfilling events
 
+See more details in the repo documentation [here](https://github.com/makerdao/vdb-mcd-transformers/blob/develop/documentation/adding_and_backfilling_new_collaterals.md#2-backfill-collateral-events).
+
 ## Backfilling storage
 
 ## Backfilling urn data
