@@ -40,7 +40,7 @@ Files:
 - `les/api_backend.go`: Expose statediff subscription in client interface.
 - `accounts/abi/bind/backends/simulated.go`: Expose statediff subscription in client interface.
 
-## Cascading changes:
+## Cascading changes
 The updated state DB `Commit` return value cascades to a few additional places in the codebase. In each of these, we ignore the additional arg. Here's [an example](https://github.com/ethereum/go-ethereum/compare/release/1.10...makerdao:statediff-develop#diff-8054548b94ddf864bb591112b8b43c764e2ca24fd3ff9ca360d40fb4f505c107R229).
 
 Files:
@@ -51,7 +51,7 @@ Files:
 - `eth/state_accessor.go`
 - `tests/state_test_util.go`
 
-## Configuration changes:
+## Configuration changes
 - Add a Docker compose and github workflow to smoke test diff subscriptions
 - Remove builders from `.travis.yml` (We don't need to build official images and cannot push them to the geth Docker hub)
 - Update a [config parameter](https://github.com/ethereum/go-ethereum/compare/release/1.10...makerdao:statediff-develop#diff-b7c935456d0abccb985c439d3c60f7c798d5eb2c81e3fc6ca07fc27df6c14b47R519) in `rpc/client_test.go`
